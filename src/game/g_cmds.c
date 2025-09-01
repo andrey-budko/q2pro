@@ -830,6 +830,15 @@ static void Cmd_PlayerList_f(edict_t *ent)
     gi.cprintf(ent, PRINT_HIGH, "%s", text);
 }
 
+static void Cmd_ShowJumps_f(edict_t *ent)
+{
+    ent->client->resp.showjumps = !ent->client->resp.showjumps;
+    if (ent->client->resp.showjumps)
+        gi.cprintf(ent,PRINT_HIGH,"Jumps will be shown\n");
+    else
+        gi.cprintf(ent,PRINT_HIGH,"Jumps will not be shown\n");
+}
+
 /*
 =================
 ClientCommand
@@ -912,6 +921,8 @@ void ClientCommand(edict_t *ent)
         Cmd_Wave_f(ent);
     else if (Q_stricmp(cmd, "playerlist") == 0)
         Cmd_PlayerList_f(ent);
+    else if (Q_stricmp (cmd, "showjumps") == 0)
+        Cmd_ShowJumps_f(ent);
     else    // anything that doesn't match a command will be a chat
         Cmd_Say_f(ent, false, true);
 }

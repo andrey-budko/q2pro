@@ -1502,6 +1502,39 @@ static trace_t q_gameabi PM_trace(const vec3_t start, const vec3_t mins, const v
 }
 #endif
 
+static void CL_ShowJumps(edict_t *ent, pmove_t* pm)
+{
+    if (ent->client->resp.showjumps) {
+        if (!pm->groundentity) {
+            if (!ent->client->resp.inair) {
+                VectorCopy(ent->s.origin, ent->client->resp.jump_start);
+                ent->client->resp.jump_max_z = ent->s.origin[2];
+                ent->client->resp.inair = true;
+            } else {
+                if (ent->s.origin[2] > ent->client->resp.jump_max_z) {
+                    ent->client->resp.jump_max_z = ent->s.origin[2];
+                }
+            }
+        } else {
+            //on ground
+            if (ent->client->resp.inair) {
+                vec_t jump_length;
+                vec3_t jump_vector;
+                float jump_height;
+
+                //got a takeoff location
+                VectorSubtract(ent->s.origin, ent->client->resp.jump_start, jump_vector);
+                jump_vector[2] = 0;
+                jump_length = VectorLength(jump_vector);
+                jump_height = ent->client->resp.jump_max_z - ent->client->resp.jump_start[2];
+                gi.centerprintf(ent, "length %-4.1f height: %-4.1f\n", jump_length, jump_height);
+            }
+            //reset
+            ent->client->resp.inair = false;
+        }
+    }
+}
+
 /*
 ==============
 ClientThink
@@ -1575,6 +1608,8 @@ void ClientThink(edict_t *ent, usercmd_t *ucmd)
 
         // perform a pmove
         gi.Pmove(&pm);
+
+        CL_ShowJumps(ent, &pm);
 
         for (i = 0; i < 3; i++) {
             ent->s.origin[i] = SHORT2COORD(pm.s.origin[i]);

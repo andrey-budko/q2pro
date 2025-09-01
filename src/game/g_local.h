@@ -865,6 +865,10 @@ typedef struct {
     vec3_t      cmd_angles;         // angles sent over in the last command
 
     bool        spectator;          // client is a spectator
+    bool        inair;
+    float       jump_max_z;
+    vec3_t      jump_start;
+    qboolean    showjumps;
 } client_respawn_t;
 
 // this structure is cleared on each PutClientInServer(),
