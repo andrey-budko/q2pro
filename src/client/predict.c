@@ -176,6 +176,44 @@ void CL_PredictAngles(void)
     cl.predicted_angles[2] = cl.viewangles[2] + SHORT2ANGLE(cl.frame.ps.pmove.delta_angles[2]);
 }
 
+static void CL_ShowJumps(pmove_t* pm)
+{
+    float z = cl.predicted_origin[2];
+    qboolean on_ground = (pm->s.pm_flags & PMF_ON_GROUND);
+
+    static vec3_t jump_start_pos;
+    static float jump_max_z = 0;
+    static qboolean in_jump = false;
+
+    if (!on_ground && !in_jump) {
+        VectorCopy(cl.predicted_origin, jump_start_pos);
+        jump_max_z = z;
+        in_jump = true;
+    }
+
+    if (in_jump) {
+        if (z > jump_max_z) {
+            jump_max_z = z;
+        }
+
+        if (on_ground) {
+            char msg[MAX_STRING_CHARS];
+            float jump_length;
+            float jump_height = jump_max_z - jump_start_pos[2];
+            vec3_t delta;
+
+            VectorSubtract(cl.predicted_origin, jump_start_pos, delta);
+            delta[2] = 0;
+            jump_length = VectorLength(delta);
+
+            Q_snprintf(msg, sizeof(msg), "length: %-5.1f height: %-5.1f", jump_length, jump_height);
+            SCR_CenterPrint(msg, false);
+
+            in_jump = false;
+        }
+    }
+}
+
 void CL_PredictMovement(void)
 {
     unsigned    ack, current, frame;
@@ -256,6 +294,8 @@ void CL_PredictMovement(void)
     } else {
         frame = current - 1;
     }
+
+    CL_ShowJumps(&pm);
 
     if (pm.s.pm_type != PM_SPECTATOR && (pm.s.pm_flags & PMF_ON_GROUND)) {
         oldz = cl.predicted_origins[cl.predicted_step_frame & CMD_MASK][2];
